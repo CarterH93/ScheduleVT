@@ -1,10 +1,8 @@
 import { useState, useEffect, Dispatch, SetStateAction } from "react";
 import { getClass } from "../Backend/VTTimetableAPI";
 import { currentTerm } from "../Backend/HokieScheduler";
-import { VTClass, VTCourse } from "../Backend/VTClasses";
-import { VTCourseStructure, VTSubject } from "../Backend/Types";
-import { set } from "immutable";
-import { setCommentRange } from "typescript";
+import { VTCourse } from "../Backend/VTClasses";
+import { VTSubject } from "../Backend/Types";
 
 export const useFetchClass = (
   subject: VTSubject,

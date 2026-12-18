@@ -1,19 +1,7 @@
 import React, { useState } from "react";
-import { currentTerm, HokieScheduler } from "../../Backend/HokieScheduler";
-import {
-  CurrentSchedule,
-  VTBreak,
-  VTClass,
-  VTCourse,
-} from "../../Backend/VTClasses";
-import {
-  HourMinute,
-  Semester,
-  semesterToString,
-  VTCourseStructure,
-  VTSubject,
-} from "../../Backend/Types";
-import { getCRN } from "../../Backend/VTTimetableAPI";
+import { currentTerm } from "../../Backend/HokieScheduler";
+import { VTClass } from "../../Backend/VTClasses";
+import { semesterToString, VTCourseStructure } from "../../Backend/Types";
 import Calendar from "../../components/Calendar";
 import NewClassList from "../../components/NewClassList";
 import ScheduleOption from "../../components/ScheduleOption";
@@ -21,7 +9,7 @@ import styles from "./Home.module.css";
 import Modal from "../../components/Modal";
 import AddNewCRN from "../../components/AddNewCRN";
 import AddBreak from "../../components/AddBreak";
-import AddClass from "../../components/AddClass";
+import AddClass from "../../components/addClass";
 import { useGenerateSchedule } from "../../hooks/useGenerateSchedules";
 
 export default function Home() {

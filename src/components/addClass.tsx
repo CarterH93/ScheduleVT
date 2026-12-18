@@ -1,10 +1,10 @@
-import { VTCourseStructure, VTSubject } from "../Backend/Types";
+import { VTSubject } from "../Backend/Types";
 import { VTClass, VTCourse } from "../Backend/VTClasses";
 import { useFetchClass } from "../hooks/useFetchClass";
-import styles from "./AddClass.module.css";
+import styles from "./addClass.module.css";
 import Select from "react-select";
 
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import Checkbox from "./Checkbox";
 import { currentTerm } from "../Backend/HokieScheduler";
 
