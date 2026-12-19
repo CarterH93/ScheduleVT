@@ -69,10 +69,7 @@ export default function Home() {
     currentSchedule,
   );
 
-  const [showCalendarView, setShowCalendarView] = useState(false);
-  const [calendarViewToShow, setCalendarViewToShow] = useState<
-    VTCourseStructure[]
-  >([]);
+  const [calendar, setCalendar] = useState<VTCourseStructure[] | null>(null);
 
   function addCRNClose() {
     setShowAddCRNModal(false);
@@ -84,10 +81,6 @@ export default function Home() {
 
   function addClassClose() {
     setShowAddClassModal(false);
-  }
-
-  function calendarViewClose() {
-    setShowCalendarView(false);
   }
 
   return (
@@ -118,9 +111,9 @@ export default function Home() {
           />
         </Modal>
       )}
-      {showCalendarView && (
-        <Modal handleClose={calendarViewClose}>
-          <Calendar courses={calendarViewToShow} />
+      {calendar && (
+        <Modal handleClose={() => setCalendar(null)}>
+          <Calendar courses={calendar} />
         </Modal>
       )}
       <h1>Create New Schedule</h1>
@@ -133,7 +126,7 @@ export default function Home() {
             showAddCRNModal ||
             showAddBreakModal ||
             showAddClassModal ||
-            showCalendarView
+            calendar !== null
           }
         >
           {terms.map(({ label }) => (
@@ -200,8 +193,7 @@ export default function Home() {
                 <ScheduleOption
                   key={index}
                   schedule={schedule}
-                  setCalendarViewToShow={setCalendarViewToShow}
-                  setShowCalendarView={setShowCalendarView}
+                  onShowCalendar={setCalendar}
                 />
               ))}
             </div>

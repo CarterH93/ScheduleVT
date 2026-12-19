@@ -4,7 +4,15 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   padding: 24px;
-  margin: 16px 0;
+  margin: 0.5rem;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scheduleContainer button,
+.scheduleContainer p {
+  margin: 0.5rem;
 }
 
 /* Each course item */
@@ -12,7 +20,7 @@
   background: #fff;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  margin-bottom: 12px;
+  margin: 0.5rem;
   padding: 16px;
   transition: box-shadow 0.2s;
 }
@@ -26,7 +34,6 @@
   font-size: 1.1rem;
   font-weight: 600;
   color: #2d3748;
-  margin-bottom: 4px;
 }
 
 /* Course ID */
@@ -35,7 +42,10 @@
   color: #718096;
 }
 
-.favorite {
+.actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.5rem;
   justify-content: flex-end !important;
 }
