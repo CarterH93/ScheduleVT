@@ -1,0 +1,48 @@
+.loading {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--wine);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.brand b { color: var(--orange); font-weight: inherit; }
+.brand svg {
+  width: 1.65em;
+  height: 1.65em;
+  background: var(--wine);
+  border-radius: 28%;
+  padding: 0.295em;
+  color: white;
+}
+.page {
+  width: min(1320px, 92%);
+  margin: 0 auto;
+  padding: clamp(25px, 3.5vw, 50px) 0 60px;
+}
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .page-header { margin-bottom: 20px; }
+  .page { width: calc(100% - 32px); }
+}

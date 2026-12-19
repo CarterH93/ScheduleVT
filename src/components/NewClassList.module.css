@@ -1,0 +1,31 @@
+.classes li { margin-top: 18px; overflow-wrap: anywhere; }
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.classes p { font-size: 0.875rem; color: var(--muted); margin: 4px 0 8px; }
+.sections { display: flex; flex-wrap: wrap; gap: 6px; }
+.sections span {
+  display: inline-flex;
+  align-items: center;
+  color: var(--wine);
+  background: var(--blush);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 650;
+  border-radius: 5px;
+  padding-left: 7px;
+}
+.sections button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  min-height: 32px;
+  width: 28px;
+  padding: 0;
+}
+.sections button svg { width: 15px; height: 15px; }
+.sections button:hover:not(:disabled) { background: #f3d8df; color: var(--wine-dark); }

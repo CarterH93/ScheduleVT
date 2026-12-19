@@ -1,25 +1,28 @@
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  z-index: 1000;
-}
-
+body:has(.modal[open]) { overflow: hidden; }
 .modal {
-  text-align: center;
-  padding: 30px;
-  width: 1100px;
-  height: 700px;
-  margin: 0;
-  background: white;
-  border-radius: 10px;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1010;
-  overflow-y: auto;
+  margin: auto;
+  border: 0;
+  color: var(--ink);
+  border-radius: 18px;
+  width: min(500px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  padding: 0;
+  box-shadow: 0 24px 80px rgb(42 17 30 / 20%);
+  overscroll-behavior: contain;
+}
+.modal::backdrop { background: rgb(30 15 24 / 50%); backdrop-filter: blur(3px); }
+.wide { width: min(1000px, calc(100vw - 28px)); }
+.content { padding: 26px 30px 30px; }
+.content header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.content h2 { font-size: 1.5rem; }
+.content header button { margin-right: -6px; }
+.content header svg { width: 21px; height: 21px; }
+.content form { display: flex; flex-direction: column; gap: 20px; }
+.content form > p:not(:global(.error)) { color: var(--muted); font-size: 0.9rem; }
+.content form label > span:first-child { display: block; margin-bottom: 7px; }
+.content form > button:last-child { width: 100%; min-height: 46px; margin-top: 4px; }
+@media (max-width: 540px) {
+  .content { padding: 17px 18px 22px; }
+  .content h2 { font-size: 1.375rem; }
 }

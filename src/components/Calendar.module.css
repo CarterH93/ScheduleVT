@@ -1,3 +1,60 @@
-.calendar {
-  max-width: 80vw;
+.calendar { min-width: 0; }
+.week { position: relative; }
+.scroll { overflow: auto; max-height: max(610px, 72vh); }
+.scroll:focus-visible { outline-offset: -3px; }
+.grid { padding: 0 18px 0 6px; }
+.event { line-height: 1.35; font-size: 0.8rem; }
+.event strong, .event span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event span { font-size: 0.6875rem; margin-top: 1px; font-weight: 550; }
+.empty {
+  display: grid;
+  justify-items: center;
+  margin: auto;
+  width: min(300px, 85%);
+  text-align: center;
+}
+.agenda .empty { padding: 24px 0 10px; }
+.week .empty {
+  position: absolute;
+  z-index: 2;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgb(54 25 34 / 6%);
+  padding: 26px 30px;
+}
+.empty svg {
+  border-radius: 50%;
+  height: 50px;
+  width: 50px;
+  padding: 12px;
+  background: var(--blush);
+  color: var(--wine);
+  margin-bottom: 14px;
+}
+.empty h3 { font-size: 1.125rem; }
+.empty p, .unscheduled p { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+.agenda { padding: 6px 22px 22px; }
+.agenda section h3 { font-size: 0.875rem; color: var(--muted); padding: 15px 0 4px; }
+.agenda section > div {
+  padding: 10px 14px;
+  background: var(--canvas);
+  border-left: 4px solid;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.agenda span { color: var(--muted); font-size: 0.875rem; }
+.unscheduled { border-top: 1px solid var(--line); padding: 16px 22px; overflow-wrap: anywhere; }
+@media (max-width: 740px) {
+  .scroll { max-height: 485px; }
+  .grid { min-width: 590px; padding: 0 12px 0 0; }
+  .agenda { padding-inline: 16px; }
 }

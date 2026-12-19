@@ -1,144 +1,142 @@
-import { Term, VTSubject } from "../Backend/Types";
-import { VTClass, VTCourse } from "../Backend/VTClasses";
-import { useFetchClass } from "../hooks/useFetchClass";
-import styles from "./addClass.module.css";
+import { useState } from "react";
 import Select from "react-select";
+import { semesterToString, Term, VTSubject } from "../Backend/Types";
+import { VTClass } from "../Backend/VTClasses";
+import { meetingSummary } from "./meetingSummary";
+import { ClassSearch, useFetchClass } from "../hooks/useFetchClass";
+import styles from "./addClass.module.css";
 
-import React, { useState } from "react";
-import Checkbox from "./Checkbox";
-
-const subjectOptions = Object.values(VTSubject).map((subject) => ({
-  value: subject,
-  label: subject,
-}));
+const options = Object.values(VTSubject).map((subject) => ({ value: subject, label: subject }));
 
 export default function AddClass({
-  setShowAddClassModal,
   term,
   onAdd,
 }: {
-  setShowAddClassModal: React.Dispatch<React.SetStateAction<boolean>>;
   term: Term;
   onAdd: (vtClass: VTClass) => void;
 }) {
-  const [subject, setSubject] = useState<VTSubject | null>(null);
-  const [finalSubject, setFinalSubject] = useState<VTSubject>(VTSubject.AAD);
-  const [courseNumber, setCourseNumber] = useState<string>("");
-  const [finalCourseNumber, setFinalCourseNumber] = useState<number>(0);
-  const [tempCourseList, setTempCourseList] = useState<VTCourse[]>([]);
-  const { done, error } = useFetchClass(
-    term,
-    finalSubject,
-    finalCourseNumber,
-    setTempCourseList
-  );
+  const [subject, setSubject] = useState(VTSubject.AAD);
+  const [courseNumber, setCourseNumber] = useState("");
+  const [search, setSearch] = useState<ClassSearch>();
+  const { courses, error } = useFetchClass(term, search);
+  const [excluded, setExcluded] = useState<number[]>([]);
+  const selected = courses.filter((course) => !excluded.includes(course.id));
+  const pending = !!search && !courses.length && !error;
 
-  function handleAddClassClick() {
-    setFinalCourseNumber(parseInt(courseNumber));
-    setFinalSubject(subject ?? VTSubject.AAD);
-  }
-
-  function handleAddSelectionClick() {
-    const selectedCourses = tempCourseList.filter((course) => course.selected);
-
-    const newClass = new VTClass(
-      finalSubject,
-      finalCourseNumber,
-      term.year,
-      term.semester
-    );
-    for (const course of selectedCourses) {
-      newClass.addCourse(course);
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!courses.length) {
+      setSearch({ subject, courseNumber: Number(courseNumber) });
+      return;
     }
-
+    const newClass = new VTClass(subject, Number(courseNumber), term.year, term.semester);
+    selected.forEach((course) => newClass.addCourse(course));
     onAdd(newClass);
-    setShowAddClassModal(false);
   }
-
-
-  function updateCheckStatus(index: number) {
-    setTempCourseList(
-      tempCourseList.map((vtCourse, currentIndex) => {
-        if (currentIndex === index) {
-          vtCourse.selected = !vtCourse.selected;
-          return vtCourse;
-        } else {
-          return vtCourse;
-        }
-      })
-    );
-  }
-
-  const selectAll = () => {
-    setTempCourseList(
-      tempCourseList.map((vtCourse) => {
-        vtCourse.selected = true;
-        return vtCourse;
-      })
-    );
-  };
-  const unSelectAll = () => {
-    setTempCourseList(
-      tempCourseList.map((vtCourse) => {
-        vtCourse.selected = false;
-        return vtCourse;
-      })
-    );
-  };
 
   return (
-    <div>
-      <h2>Add New Class</h2>
-      <label className={styles.limitWidth}>
-        <span>Course Number</span>
-        <input
-          type="number"
-          required
-          onChange={(e) => setCourseNumber(e.target.value)}
-          value={courseNumber}
-        />
-      </label>
-      <label className={styles.limitWidth}>
-        <span>Subject</span>
-        <Select
-          options={subjectOptions}
-          onChange={(option) => setSubject(option?.value ?? null)}
-        />
-      </label>
-
-      {tempCourseList.length > 0 && (
+    <form onSubmit={submit}>
+      <p>
+        Find a course in {semesterToString(term.semester)} {term.year} and choose which sections to
+        include.
+      </p>
+      <div className={styles.search}>
+        <div>
+          <label htmlFor="subject">Subject</label>
+          <Select
+            inputId="subject"
+            options={options}
+            defaultValue={options[0]}
+            menuPosition="fixed"
+            isDisabled={pending || !!courses.length}
+            onChange={(option) => {
+              if (option) setSubject(option.value);
+            }}
+            theme={(theme) => ({
+              ...theme,
+              borderRadius: 9,
+              spacing: { ...theme.spacing, controlHeight: 46 },
+              colors: {
+                ...theme.colors,
+                primary: "#861f41",
+                primary25: "#faeff2",
+                neutral20: "#d8d3d4",
+              },
+            })}
+          />
+        </div>
+        <div>
+          <label htmlFor="number">Course Number</label>
+          <input
+            id="number"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]+"
+            placeholder="e.g. 1114"
+            required
+            value={courseNumber}
+            disabled={pending || !!courses.length}
+            onChange={(event) => setCourseNumber(event.target.value)}
+          />
+        </div>
+      </div>
+      {courses.length > 0 && (
         <>
-          <p>
-            <button className={styles.btn} onClick={selectAll}>Select All</button>
-            <button className={styles.btn} onClick={unSelectAll}>Unselect All</button>
-          </p>
-
-          {tempCourseList.map((vtCourse, index) => (
-            <div key={vtCourse.id}>
-              <Checkbox
-                vtCourse={vtCourse}
-                checkHandler={() => updateCheckStatus(index)}
-                index={index}
-              />
-            </div>
-          ))}
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setSearch(undefined);
+                setExcluded([]);
+              }}
+            >
+              Edit search
+            </button>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() =>
+                setExcluded(selected.length === courses.length ? courses.map((c) => c.id) : [])
+              }
+            >
+              {selected.length === courses.length ? "Unselect all" : "Select all"}
+            </button>
+          </div>
+          <div className={styles.results}>
+            {courses.map((course) => (
+              <label key={course.id}>
+                <input
+                  type="checkbox"
+                  checked={!excluded.includes(course.id)}
+                  onChange={(event) =>
+                    setExcluded(
+                      event.target.checked
+                        ? excluded.filter((id) => id !== course.id)
+                        : [...excluded, course.id],
+                    )
+                  }
+                />
+                <span>
+                  {course.name}
+                  <small>
+                    CRN: {course.id} · {course.type}
+                  </small>
+                  <small>{meetingSummary(course)}</small>
+                </span>
+              </label>
+            ))}
+          </div>
         </>
       )}
-
-      {!done && (
-        <button className={styles.btn} onClick={handleAddClassClick}>
-          {" "}
-          Find Class
-        </button>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
-      {done && (
-        <button className={styles.btn} onClick={handleAddSelectionClick}>
-          {" "}
-          Add Selections
-        </button>
-      )}
-
-      {error && <div className="error">{error}</div>}
-    </div>
+      <button className="primary" disabled={pending || (!!courses.length && !selected.length)}>
+        {pending ? "Finding sections…" : courses.length ? "Add Selections" : "Find Class"}
+      </button>
+    </form>
   );
 }

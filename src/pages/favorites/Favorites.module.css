@@ -1,29 +1,29 @@
-.page {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  margin: 2rem;
+.grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(auto-fill, minmax(min(365px, 100%), 1fr));
 }
-
-.title {
-  font-size: 1.1rem;
-  color: #2d3748;
-  margin-right: auto;
-}
-
 .delete {
-  color: #b42318;
-  border-color: currentColor;
+  color: #98404a;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  background: transparent;
+  border-color: transparent;
 }
-
-.delete:hover {
-  color: white;
-  background-color: #b42318;
-  border-color: #b42318;
+.delete:hover:not(:disabled) { background: #fff1f1; color: #8d212d; border-color: transparent; }
+.delete svg { width: 16px; height: 16px; }
+.original { padding: 20px 22px; white-space: pre-line; overflow-wrap: anywhere; }
+.original div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.empty { padding: clamp(46px, 10vh, 100px) 22px; text-align: center; }
+.empty > svg {
+  color: var(--wine);
+  background: var(--blush);
+  width: 68px;
+  height: 68px;
+  padding: 18px;
+  border-radius: 50%;
+  margin-bottom: 14px;
 }
-
-.original {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
+.empty h2 { font-size: 1.5rem; }
+.empty p { max-width: 320px; margin: 10px auto 24px; color: var(--muted); font-size: 1rem; }

@@ -1,0 +1,18 @@
+.toggle { display: flex; align-items: center; width: fit-content; background: #f4f2f1; padding: 4px; border-radius: 10px; }
+.toggle button {
+  gap: 6px;
+  padding: 0 12px;
+  min-height: 32px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  border-radius: 7px;
+  transition: none;
+}
+.toggle button svg { width: 16px; height: 16px; }
+.toggle button[aria-pressed=true] { color: var(--wine); background: white; box-shadow: 0 1px 4px #3016221a; }
+@media (max-width: 650px) {
+  .toggle button { padding-inline: 9px; }
+  .toggle button svg { display: none; }
+}

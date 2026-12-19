@@ -1,43 +1,34 @@
-import { useState, useEffect, Dispatch, SetStateAction } from "react";
+import { useEffect, useState } from "react";
 import { getClass } from "../Backend/VTTimetableAPI";
 import { VTCourse } from "../Backend/VTClasses";
 import { Term, VTSubject } from "../Backend/Types";
 
-export const useFetchClass = (
-  { year, semester }: Term,
-  subject: VTSubject,
-  courseNumber: number,
-  setCourseList: Dispatch<SetStateAction<VTCourse[]>>
-) => {
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+export type ClassSearch = { subject: VTSubject; courseNumber: number };
+
+export function useFetchClass({ year, semester }: Term, search?: ClassSearch) {
+  const [error, setError] = useState("");
+  const [courses, setCourses] = useState<VTCourse[]>([]);
 
   useEffect(() => {
-    if (courseNumber === 0) return;
+    setError("");
+    setCourses([]);
+    if (!search) return;
 
     let cancelled = false;
-    setDone(false);
-    setError(null);
-
-    async function fetchData() {
-      try {
-        const { courses } = await getClass(year, semester, subject, courseNumber);
+    getClass(year, semester, search.subject, search.courseNumber).then(
+      ({ courses }) => {
         if (cancelled) return;
-        if (courses.length === 0) {
-          throw new Error("Class not found");
-        }
-        setCourseList(courses);
-        setDone(true);
-      } catch {
-        if (!cancelled) setError("Class Not Found");
-      }
-    }
-
-    fetchData();
+        if (courses.length) setCourses(courses);
+        else setError("No sections found. Check the course number and term.");
+      },
+      () => {
+        if (!cancelled) setError("Couldn’t find this class. Check the details and try again.");
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [year, semester, subject, courseNumber, setCourseList]);
+  }, [year, semester, search]);
 
-  return { done, error };
-};
+  return { courses, error };
+}

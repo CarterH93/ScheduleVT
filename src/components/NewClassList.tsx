@@ -1,24 +1,52 @@
+import { X } from "lucide-react";
 import { VTClass } from "../Backend/VTClasses";
+import RemoveButton from "./RemoveButton";
 import styles from "./NewClassList.module.css";
 
-import React from "react";
-
-export default function NewClassList({ classList }: { classList: VTClass[] }) {
+export default function NewClassList({
+  classList,
+  onRemove,
+  onRemoveSection,
+}: {
+  classList: VTClass[];
+  onRemove: (index: number) => void;
+  onRemoveSection: (index: number, crn: number) => void;
+}) {
   return (
-    <div>
-      {classList.length > 0 &&
-        classList.map((vtClass, index) => (
-          <div key={index} className={styles.classCard}>
+    <ul className={styles.classes}>
+      {classList.map((vtClass, index) => (
+        <li key={index}>
+          <div className={styles.heading}>
             <h3>
               {vtClass.subject} {vtClass.courseNumber}
             </h3>
-            {vtClass.courses.map((course, courseIndex) => (
-              <div key={courseIndex} className={styles.courseCard}>
-                <p>CRN: {course.id}</p>
-              </div>
+            <RemoveButton
+              item={`${vtClass.subject} ${vtClass.courseNumber}`}
+              onRemove={() => onRemove(index)}
+            />
+          </div>
+          <p>{vtClass.courses[0]?.name}</p>
+          <div className={styles.sections}>
+            {vtClass.courses.map((course) => (
+              <span key={course.id}>
+                CRN: {course.id}
+                <button
+                  type="button"
+                  aria-label={`Remove CRN ${course.id} from ${vtClass.subject} ${vtClass.courseNumber}`}
+                  title={
+                    vtClass.courses.length === 1
+                      ? "Remove the last section and class"
+                      : `Remove CRN ${course.id}`
+                  }
+                  onClick={() => onRemoveSection(index, course.id)}
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </span>
             ))}
           </div>
-        ))}
-    </div>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,48 +1,42 @@
-import { BrowserRouter, Route, Navigate, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuthContext } from "./hooks/useAuthContext";
-
-//styles
+import AuthPage from "./pages/auth/AuthPage";
+import Home from "./pages/home/Home";
+import Navbar from "./components/Navbar";
+import Brand from "./components/Brand";
+import Favorites from "./pages/favorites/Favorites";
 import "./App.css";
 
-//pages and components
-import Home from "./pages/home/Home";
-import Login from "./pages/login/Login";
-import Signup from "./pages/signup/Signup";
-import Navbar from "./components/Navbar";
-import Favorites from "./pages/favorites/Favorites";
-
-function App() {
+export default function App() {
   const { user, authIsReady } = useAuthContext();
 
+  if (!authIsReady) {
+    return (
+      <div className="loading" role="status">
+        <Brand />
+      </div>
+    );
+  }
+
   return (
-    <div className="App">
-      {authIsReady && (
-        <BrowserRouter>
-          <Navbar />
-          <Routes>
-            <Route
-              path="/"
-              element={user ? <Home /> : <Navigate to="/login" />}
-            />
-
-            <Route
-              path="/login"
-              element={user ? <Navigate to="/" /> : <Login />}
-            />
-
-            <Route
-              path="/signup"
-              element={user ? <Navigate to="/" /> : <Signup />}
-            />
-            <Route
-              path="/favorites"
-              element={user ? <Favorites /> : <Navigate to="/login" />}
-            />
-          </Routes>
-        </BrowserRouter>
-      )}
-    </div>
+    <BrowserRouter>
+      {user && <Navbar />}
+      <Routes>
+        {user ? (
+          <>
+            <Route path="/" element={<Home />}>
+              <Route path="favorites" element={<Favorites />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="/login" element={<AuthPage key="login" />} />
+            <Route path="/signup" element={<AuthPage key="signup" signingUp />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </>
+        )}
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;

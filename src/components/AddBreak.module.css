@@ -1,10 +1,17 @@
-.sidebyside {
-    display: flex;
+.grid {
+  display: grid;
+  grid-template-columns: 54px repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
 }
-.sidebyside p {
-    padding: 15px;
+.grid > span { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.row { display: contents; }
+.row input[type=time] { padding: 0 10px; height: 42px; }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 36px repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .row input[type=time] { padding-inline: 5px; font-size: 0.875rem; }
 }
-
-.name {
-    max-width: 400px;
+@media (max-width: 390px) {
+  .row input[type=time]::-webkit-calendar-picker-indicator { display: none; }
 }

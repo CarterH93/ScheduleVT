@@ -1,51 +1,44 @@
-/* Container for the schedule */
-.scheduleContainer {
-  background: #f8f9fa;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  padding: 24px;
-  margin: 0.5rem;
-  text-align: center;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.scheduleContainer button,
-.scheduleContainer p {
-  margin: 0.5rem;
-}
-
-/* Each course item */
-.courseItem {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  margin: 0.5rem;
-  padding: 16px;
-  transition: box-shadow 0.2s;
-}
-.courseItem:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  border-color: #b3b3b3;
-}
-
-/* Course name */
-.courseName {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #2d3748;
-}
-
-/* Course ID */
-.courseId {
-  font-size: 0.95rem;
-  color: #718096;
-}
-
-.actions {
+.toolbar, .actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  margin: 0.5rem;
-  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 9px;
+}
+.toolbar {
+  padding: 10px 22px;
+  background: #fcf6f7;
+  border-bottom: 1px solid var(--line);
+}
+.toolbar p { flex-basis: 100%; }
+.legend {
+  display: flex;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.legend li { border-left: 3px solid; padding-left: 8px; }
+.legend strong { color: var(--ink); margin-right: 5px; }
+.save { color: var(--wine); border-color: #e7c5cf; min-height: 36px; padding: 0 12px; }
+.save:disabled { opacity: 0.8; }
+.save svg { width: 16px; height: 16px; }
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  padding: 20px 22px 22px;
+}
+.actions { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.card ul { margin: 20px 0 24px; display: grid; gap: 20px; }
+.course { padding-left: 13px; border-left: 3px solid; }
+.course p { color: var(--muted); font-size: 0.875rem; margin: 4px 0 0; }
+.course p:first-of-type { font-size: 0.8125rem; font-weight: 650; }
+.card > button { margin-top: auto; color: var(--wine); }
+@media (max-width: 600px) {
+  .card { padding: 16px; }
+  .toolbar { padding: 9px 12px; gap: 4px; }
+  .save { padding: 0 8px; font-size: 0.8125rem; gap: 4px; }
 }

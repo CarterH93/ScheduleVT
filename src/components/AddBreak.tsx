@@ -1,227 +1,67 @@
-import { VTCourseStructure, HourMinute } from "../Backend/Types";
+import { useState } from "react";
+import { ClassTime, Day, HourMinute, ScheduleType, VTCourseStructure } from "../Backend/Types";
 import { VTBreak } from "../Backend/VTClasses";
 import styles from "./AddBreak.module.css";
 
-import React, { useState } from "react";
+const weekdays = [Day.Monday, Day.Tuesday, Day.Wednesday, Day.Thursday, Day.Friday];
 
-export default function AddBreak({
-  setShowAddCRNModal,
-  onAdd,
-}: {
-  setShowAddCRNModal: React.Dispatch<React.SetStateAction<boolean>>;
-  onAdd: (course: VTCourseStructure) => void;
-}) {
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+function parseTime(value: string) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return new HourMinute(hours, minutes, "");
+}
 
-    console.log(mondayEnd);
+export default function AddBreak({ onAdd }: { onAdd: (course: VTCourseStructure) => void }) {
+  const [error, setError] = useState("");
 
-    function parseHourMinute(timeStr: string): HourMinute {
-      const [hourStr, minuteStr] = timeStr.split(":");
-      let hour = parseInt(hourStr);
-      const minute = parseInt(minuteStr);
-      let period = "AM";
-      if (hour === 0) {
-        hour = 12;
-        period = "AM";
-      } else if (hour === 12) {
-        period = "PM";
-      } else if (hour > 12) {
-        hour = hour - 12;
-        period = "PM";
-      }
-      return new HourMinute(hour, minute, period);
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name")).trim();
+    if (!name) return setError("Give this break a name.");
+    const schedule = Object.fromEntries(
+      Object.values(Day).map((day) => [day, new Set<ClassTime>()]),
+    ) as ScheduleType;
+
+    for (const day of weekdays) {
+      const start = String(data.get(`${day}-start`));
+      const end = String(data.get(`${day}-end`));
+      if (!start && !end) continue;
+      if (!start || !end) return setError(`Enter both times for ${day}.`);
+      if (start >= end) return setError(`The end time on ${day} must be after the start time.`);
+      schedule[day].add({ start: parseTime(start), end: parseTime(end) });
     }
 
-    const newBreak = new VTBreak(name, {
-      Monday:
-        mondayStart && mondayEnd
-          ? new Set([
-              {
-                start: parseHourMinute(mondayStart),
-                end: parseHourMinute(mondayEnd),
-              },
-            ])
-          : new Set([]),
-      Tuesday:
-        tuesdayStart && tuesdayEnd
-          ? new Set([
-              {
-                start: parseHourMinute(tuesdayStart),
-                end: parseHourMinute(tuesdayEnd),
-              },
-            ])
-          : new Set([]),
-      Wednesday:
-        wednesdayStart && wednesdayEnd
-          ? new Set([
-              {
-                start: parseHourMinute(wednesdayStart),
-                end: parseHourMinute(wednesdayEnd),
-              },
-            ])
-          : new Set([]),
-      Thursday:
-        thursdayStart && thursdayEnd
-          ? new Set([
-              {
-                start: parseHourMinute(thursdayStart),
-                end: parseHourMinute(thursdayEnd),
-              },
-            ])
-          : new Set([]),
-      Friday:
-        fridayStart && fridayEnd
-          ? new Set([
-              {
-                start: parseHourMinute(fridayStart),
-                end: parseHourMinute(fridayEnd),
-              },
-            ])
-          : new Set([]),
-      Saturday: new Set([]),
-      Sunday: new Set([]),
-      Arranged: new Set([]),
-    });
-
-    onAdd(newBreak);
-
-    setShowAddCRNModal(false);
+    if (!weekdays.some((day) => schedule[day].size)) {
+      return setError("Enter a start and end time for at least one day.");
+    }
+    onAdd(new VTBreak(name, schedule));
   }
-
-  const [name, setName] = useState("");
-  const [mondayStart, setMondayStart] = useState("");
-  const [mondayEnd, setMondayEnd] = useState("");
-  const [tuesdayStart, setTuesdayStart] = useState("");
-  const [tuesdayEnd, setTuesdayEnd] = useState("");
-  const [wednesdayStart, setWednesdayStart] = useState("");
-  const [wednesdayEnd, setWednesdayEnd] = useState("");
-  const [thursdayStart, setThursdayStart] = useState("");
-  const [thursdayEnd, setThursdayEnd] = useState("");
-  const [fridayStart, setFridayStart] = useState("");
-  const [fridayEnd, setFridayEnd] = useState("");
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Add Break</h2>
-      <label className={styles.name}>
-        <span>Name:</span>
-        <input
-          type="text"
-          required
-          onChange={(e) => setName(e.target.value)}
-          value={name}
-        />
+      <p>Block off time for lunch, work, or a study session. Leave unused days blank.</p>
+      <label>
+        <span>Break name</span>
+        <input name="name" required type="text" placeholder="e.g. Lunch" />
       </label>
-      <h3>Select break times:</h3>
-      <div className={styles.sidebyside}>
-        <label>
-          <span>Monday:</span>
-          <div className={styles.sidebyside}>
-            <p>start:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setMondayStart(e.target.value)}
-              value={mondayStart}
-            />
+      <div className={styles.grid}>
+        <span>Day</span>
+        <span>Start</span>
+        <span>End</span>
+        {weekdays.map((day) => (
+          <div key={day} className={styles.row}>
+            <strong>{day.slice(0, 3)}</strong>
+            <input aria-label={`${day} start`} type="time" name={`${day}-start`} />
+            <input aria-label={`${day} end`} type="time" name={`${day}-end`} />
           </div>
-          <div className={styles.sidebyside}>
-            <p>end:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setMondayEnd(e.target.value)}
-              value={mondayEnd}
-            />
-          </div>
-        </label>
-        <label>
-          <span>Tuesday:</span>
-          <div className={styles.sidebyside}>
-            <p>start:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setTuesdayStart(e.target.value)}
-              value={tuesdayStart}
-            />
-          </div>
-          <div className={styles.sidebyside}>
-            <p>end:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setTuesdayEnd(e.target.value)}
-              value={tuesdayEnd}
-            />
-          </div>
-        </label>
-        <label>
-          <span>Wednesday:</span>
-          <div className={styles.sidebyside}>
-            <p>start:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setWednesdayStart(e.target.value)}
-              value={wednesdayStart}
-            />
-          </div>
-          <div className={styles.sidebyside}>
-            <p>end:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setWednesdayEnd(e.target.value)}
-              value={wednesdayEnd}
-            />
-          </div>
-        </label>
-        <label>
-          <span>Thursday:</span>
-          <div className={styles.sidebyside}>
-            <p>start:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setThursdayStart(e.target.value)}
-              value={thursdayStart}
-            />
-          </div>
-          <div className={styles.sidebyside}>
-            <p>end:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setThursdayEnd(e.target.value)}
-              value={thursdayEnd}
-            />
-          </div>
-        </label>
-        <label>
-          <span>Friday:</span>
-          <div className={styles.sidebyside}>
-            <p>start:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setFridayStart(e.target.value)}
-              value={fridayStart}
-            />
-          </div>
-          <div className={styles.sidebyside}>
-            <p>end:</p>
-            <input
-              aria-label="Time"
-              type="time"
-              onChange={(e) => setFridayEnd(e.target.value)}
-              value={fridayEnd}
-            />
-          </div>
-        </label>
+        ))}
       </div>
-      <button className="btn">Add New Break</button>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="primary">Add break</button>
     </form>
   );
 }
