@@ -23,23 +23,15 @@ export default function Home() {
     []
   );
 
-  const [generatedSchedules, setGeneratedSchedules] = useState<
-    VTCourseStructure[][]
-  >([[]]);
-
-  const [generate, setGenerate] = useState(false);
+  const { generateSchedules, generatedSchedules, error } = useGenerateSchedule(
+    classList,
+    currentSchedule
+  );
 
   const [showCalendarView, setShowCalendarView] = useState(false);
   const [calendarViewToShow, setCalendarViewToShow] = useState<
     VTCourseStructure[]
   >([]);
-
-  const { done, error } = useGenerateSchedule(
-    setGeneratedSchedules,
-    classList,
-    currentSchedule,
-    generate
-  );
 
   function addCRNClose() {
     setShowAddCRNModal(false);
@@ -131,17 +123,11 @@ export default function Home() {
       <div className={styles.home}>
         <div className={styles.sidebyside}>
           <h2>Generated Schedules</h2>
-          <button
-            onClick={() => {
-              setGenerate(true);
-            }}
-          >
-            Generate Schedule
-          </button>
+          <button onClick={generateSchedules}>Generate Schedule</button>
         </div>
       </div>
       <div>
-        {done && generatedSchedules.length > 0 && (
+        {generatedSchedules && generatedSchedules.length > 0 && (
           <div className={styles.home}>
             {generatedSchedules.length >= 50 && (
               <p>
@@ -162,7 +148,7 @@ export default function Home() {
             </div>
           </div>
         )}
-        {done && generatedSchedules.length === 0 && (
+        {generatedSchedules?.length === 0 && (
           <p>No possible schedules found. Try changing your settings</p>
         )}
         {error && <div className="error">{error}</div>}

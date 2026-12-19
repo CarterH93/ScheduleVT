@@ -1,61 +1,56 @@
-import { useState, useEffect, Dispatch, SetStateAction } from "react";
-import { getCRN } from "../Backend/VTTimetableAPI";
-import { currentTerm, HokieScheduler } from "../Backend/HokieScheduler";
-import { CurrentSchedule, VTClass, VTCourse } from "../Backend/VTClasses";
+import { useState } from "react";
+import { HokieScheduler } from "../Backend/HokieScheduler";
+import { CurrentSchedule, VTClass } from "../Backend/VTClasses";
 import { VTCourseStructure } from "../Backend/Types";
-import { set } from "immutable";
-import { setCommentRange } from "typescript";
+
+type GenerationResult = {
+  classList: VTClass[];
+  currentSchedule: VTCourseStructure[];
+  schedules?: VTCourseStructure[][];
+  error?: string;
+};
 
 export const useGenerateSchedule = (
-  setGeneratedSchedules: Dispatch<SetStateAction<VTCourseStructure[][]>>,
   classList: VTClass[],
-  currentSchedule: VTCourseStructure[],
-  generate: boolean
+  currentSchedule: VTCourseStructure[]
 ) => {
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [result, setResult] = useState<GenerationResult>();
 
-  useEffect(() => {
-    const controller = new AbortController();
+  function generateSchedules() {
+    const inputs = { classList, currentSchedule };
+    if (!classList.length && !currentSchedule.length) {
+      setResult({ ...inputs, error: "Add a class, CRN, or break first." });
+      return;
+    }
 
-    async function fetchData() {
-      setDone(false);
+    try {
+      const scheduler = new HokieScheduler();
+      const existing = new CurrentSchedule();
+      existing.setCourses(currentSchedule);
+      scheduler.addCurrentSchedule(existing);
 
-      try {
-        const hokieScheduler = new HokieScheduler();
-        const convertedCurrentSchedule = new CurrentSchedule();
-        convertedCurrentSchedule.setCourses(currentSchedule);
-        hokieScheduler.addCurrentSchedule(convertedCurrentSchedule);
-
-        for (const vtClass of classList) {
-          hokieScheduler.addClass(vtClass);
-        }
-
-        const schedulesResponse = await hokieScheduler.createSchedules();
-        
-        setDone(false);
-
-        setGeneratedSchedules(schedulesResponse);
-        setError(null);
-        setDone(true);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          console.log("Fetch aborted");
-        } else {
-          setDone(false);
-          setError("Error generating schedules. Please fix chosen options above.");
-        }
+      for (const vtClass of classList) {
+        scheduler.addClass(vtClass);
       }
+
+      setResult({ ...inputs, schedules: scheduler.createSchedules() });
+    } catch {
+      setResult({
+        ...inputs,
+        error: "Error generating schedules. Please fix chosen options above.",
+      });
     }
+  }
 
-    if (generate) {
-      fetchData();
-    }
+  // Edits replace the input arrays, invalidating the previous result.
+  const currentResult =
+    result?.classList === classList && result.currentSchedule === currentSchedule
+      ? result
+      : undefined;
 
-    return () => {
-      controller.abort();
-    };
-  }, [generate, classList, currentSchedule, setGeneratedSchedules]);
-
-  return { done, error };
+  return {
+    generateSchedules,
+    generatedSchedules: currentResult?.schedules,
+    error: currentResult?.error,
+  };
 };
