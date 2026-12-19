@@ -1,10 +1,10 @@
 import { useState, useEffect, Dispatch, SetStateAction } from "react";
 import { getClass } from "../Backend/VTTimetableAPI";
-import { currentTerm } from "../Backend/HokieScheduler";
 import { VTCourse } from "../Backend/VTClasses";
-import { VTSubject } from "../Backend/Types";
+import { Term, VTSubject } from "../Backend/Types";
 
 export const useFetchClass = (
+  { year, semester }: Term,
   subject: VTSubject,
   courseNumber: number,
   setCourseList: Dispatch<SetStateAction<VTCourse[]>>
@@ -13,46 +13,31 @@ export const useFetchClass = (
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (courseNumber === 0) return;
+
+    let cancelled = false;
+    setDone(false);
+    setError(null);
 
     async function fetchData() {
-      setDone(false);
-
       try {
-        const ClassResponse = await getClass(
-          currentTerm.year,
-          currentTerm.semester,
-          subject,
-          courseNumber
-        );
-        if (ClassResponse.courses.length === 0) {
+        const { courses } = await getClass(year, semester, subject, courseNumber);
+        if (cancelled) return;
+        if (courses.length === 0) {
           throw new Error("Class not found");
         }
-
-        setCourseList(ClassResponse.courses)
-
-        setDone(false);
-        setError(null);
+        setCourseList(courses);
         setDone(true);
-      } catch (error) {
-        console.log(error);
-        if (error instanceof DOMException && error.name === "AbortError") {
-          console.log("Fetch aborted");
-        } else {
-          setDone(false);
-          setError("Class Not Found");
-        }
+      } catch {
+        if (!cancelled) setError("Class Not Found");
       }
     }
 
-    if (courseNumber !== 0) {
-      fetchData();
-    }
-
+    fetchData();
     return () => {
-      controller.abort();
+      cancelled = true;
     };
-  }, [subject, courseNumber, setCourseList]);
+  }, [year, semester, subject, courseNumber, setCourseList]);
 
   return { done, error };
 };

@@ -4,15 +4,9 @@ import {
   ScheduleType,
   ClassTime,
   Day,
-  Semester,
 } from "./Types";
 import { VTClass, CurrentSchedule } from "./VTClasses";
 import { Set as FrozenSet } from "immutable";
-
-const currentTerm = {
-  year: 2027,
-  semester: Semester.Spring,
-};
 
 class HokieScheduler {
   private VTClasses: Set<VTClassStructure>;
@@ -134,4 +128,4 @@ class HokieScheduler {
   }
 }
 
-export { HokieScheduler, currentTerm };
+export { HokieScheduler };

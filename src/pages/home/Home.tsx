@@ -1,7 +1,10 @@
-import React, { useState } from "react";
-import { currentTerm } from "../../Backend/HokieScheduler";
+import React, { useCallback, useState } from "react";
 import { VTClass } from "../../Backend/VTClasses";
-import { semesterToString, VTCourseStructure } from "../../Backend/Types";
+import {
+  Semester,
+  semesterToString,
+  VTCourseStructure,
+} from "../../Backend/Types";
 import Calendar from "../../components/Calendar";
 import NewClassList from "../../components/NewClassList";
 import ScheduleOption from "../../components/ScheduleOption";
@@ -12,20 +15,58 @@ import AddBreak from "../../components/AddBreak";
 import AddClass from "../../components/addClass";
 import { useGenerateSchedule } from "../../hooks/useGenerateSchedules";
 
+const years = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
+const semesters = [
+  Semester.Winter,
+  Semester.Spring,
+  Semester.Summer,
+  Semester.Fall,
+];
+const terms = years.flatMap((year) =>
+  semesters.map((semester) => ({
+    year,
+    semester,
+    label: `${semesterToString(semester)} ${year}`,
+  })),
+);
+const defaultTerm =
+  terms.find(
+    (term) => term.year === 2027 && term.semester === Semester.Spring,
+  ) ?? terms[0];
+
+// Keep each term's inputs until the user leaves or refreshes the page.
+function useTermList<T>(term: string) {
+  const [lists, setLists] = useState<Record<string, T[]>>(() =>
+    Object.fromEntries(terms.map(({ label }) => [label, []])),
+  );
+  const append = useCallback(
+    (item: T) => {
+      setLists((previous) => ({
+        ...previous,
+        [term]: [...previous[term], item],
+      }));
+    },
+    [term],
+  );
+
+  return [lists[term], append] as const;
+}
+
 export default function Home() {
+  const [term, setTerm] = useState(defaultTerm);
   const [showAddCRNModal, setShowAddCRNModal] = useState(false);
 
   const [showAddBreakModal, setShowAddBreakModal] = useState(false);
   const [showAddClassModal, setShowAddClassModal] = useState(false);
 
-  const [classList, setClassList] = useState<VTClass[]>([]);
-  const [currentSchedule, setCurrentSchedule] = useState<VTCourseStructure[]>(
-    []
+  const [classList, addClass] = useTermList<VTClass>(term.label);
+  const [currentSchedule, addCourse] = useTermList<VTCourseStructure>(
+    term.label,
   );
 
   const { generateSchedules, generatedSchedules, error } = useGenerateSchedule(
     classList,
-    currentSchedule
+    currentSchedule,
   );
 
   const [showCalendarView, setShowCalendarView] = useState(false);
@@ -54,7 +95,8 @@ export default function Home() {
       {showAddCRNModal && (
         <Modal handleClose={addCRNClose}>
           <AddNewCRN
-            setCurrentSchedule={setCurrentSchedule}
+            term={term}
+            onAdd={addCourse}
             setShowAddCRNModal={setShowAddCRNModal}
           />
         </Modal>
@@ -62,7 +104,7 @@ export default function Home() {
       {showAddBreakModal && (
         <Modal handleClose={addBreakClose}>
           <AddBreak
-            setCurrentSchedule={setCurrentSchedule}
+            onAdd={addCourse}
             setShowAddCRNModal={setShowAddBreakModal}
           />
         </Modal>
@@ -70,7 +112,8 @@ export default function Home() {
       {showAddClassModal && (
         <Modal handleClose={addClassClose}>
           <AddClass
-            setClassList={setClassList}
+            term={term}
+            onAdd={addClass}
             setShowAddClassModal={setShowAddClassModal}
           />
         </Modal>
@@ -80,11 +123,27 @@ export default function Home() {
           <Calendar courses={calendarViewToShow} />
         </Modal>
       )}
-      <p>
-        Term: {semesterToString(currentTerm.semester)} {currentTerm.year}
-      </p>
-      <p>Refresh page to reset data</p>
       <h1>Create New Schedule</h1>
+      <label className={styles.term}>
+        Term
+        <select
+          value={term.label}
+          onChange={(event) => setTerm(terms[event.target.selectedIndex])}
+          disabled={
+            showAddCRNModal ||
+            showAddBreakModal ||
+            showAddClassModal ||
+            showCalendarView
+          }
+        >
+          {terms.map(({ label }) => (
+            <option key={label} value={label}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p>Refresh the page to reset data</p>
       <div className={styles.home}>
         <div className={styles.sidebyside}>
           <h2>Current Schedule</h2>

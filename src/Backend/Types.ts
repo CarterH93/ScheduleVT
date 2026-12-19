@@ -99,6 +99,11 @@ enum Semester {
   Winter = "12",
 }
 
+export type Term = {
+  year: number;
+  semester: Semester;
+};
+
 function semesterToString(sem: Semester): string {
   switch (sem) {
     case Semester.Fall:

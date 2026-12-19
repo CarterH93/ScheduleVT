@@ -1,57 +1,38 @@
-import { useState, useEffect, Dispatch, SetStateAction } from "react";
+import { useState, useEffect } from "react";
 import { getCRN } from "../Backend/VTTimetableAPI";
-import { currentTerm } from "../Backend/HokieScheduler";
-import { VTCourse } from "../Backend/VTClasses";
-import { VTCourseStructure } from "../Backend/Types";
-import { set } from "immutable";
-import { setCommentRange } from "typescript";
+import { Term, VTCourseStructure } from "../Backend/Types";
 
 export const useFetchCRN = (
-  setCurrentSchedule: Dispatch<SetStateAction<VTCourseStructure[]>>,
-  crn: number
+  { year, semester }: Term,
+  crn: number,
+  onAdd: (course: VTCourseStructure) => void
 ) => {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
+    if (crn === 0) return;
+
+    let cancelled = false;
+    setDone(false);
+    setError(null);
 
     async function fetchData() {
-      setDone(false);
-
       try {
-        const CRNResponse = await getCRN(
-          currentTerm.year,
-          currentTerm.semester,
-          crn
-        );
-
-        setDone(false);
-        setCurrentSchedule((prevSchedule) => {
-          const updatedSchedule = [...prevSchedule, CRNResponse];
-          return updatedSchedule;
-        });
-        setError(null);
+        const course = await getCRN(year, semester, crn);
+        if (cancelled) return;
+        onAdd(course);
         setDone(true);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          console.log("Fetch aborted");
-        } else {
-          setDone(false);
-          setError("Invalid CRN");
-        }
+      } catch {
+        if (!cancelled) setError("Invalid CRN");
       }
-      
     }
 
-    if (crn !== 0) {
-      fetchData();
-    }
-
+    fetchData();
     return () => {
-      controller.abort();
+      cancelled = true;
     };
-  }, [crn, setCurrentSchedule]);
+  }, [year, semester, crn, onAdd]);
 
   return { done, error };
 };

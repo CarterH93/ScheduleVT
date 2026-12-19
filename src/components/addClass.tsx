@@ -1,12 +1,11 @@
-import { VTSubject } from "../Backend/Types";
+import { Term, VTSubject } from "../Backend/Types";
 import { VTClass, VTCourse } from "../Backend/VTClasses";
 import { useFetchClass } from "../hooks/useFetchClass";
 import styles from "./addClass.module.css";
 import Select from "react-select";
 
-import React, { Dispatch, SetStateAction, useState } from "react";
+import React, { useState } from "react";
 import Checkbox from "./Checkbox";
-import { currentTerm } from "../Backend/HokieScheduler";
 
 const subjectOptions = Object.values(VTSubject).map((subject) => ({
   value: subject,
@@ -15,10 +14,12 @@ const subjectOptions = Object.values(VTSubject).map((subject) => ({
 
 export default function AddClass({
   setShowAddClassModal,
-  setClassList,
+  term,
+  onAdd,
 }: {
   setShowAddClassModal: React.Dispatch<React.SetStateAction<boolean>>;
-  setClassList: Dispatch<SetStateAction<VTClass[]>>;
+  term: Term;
+  onAdd: (vtClass: VTClass) => void;
 }) {
   const [subject, setSubject] = useState<VTSubject | null>(null);
   const [finalSubject, setFinalSubject] = useState<VTSubject>(VTSubject.AAD);
@@ -26,6 +27,7 @@ export default function AddClass({
   const [finalCourseNumber, setFinalCourseNumber] = useState<number>(0);
   const [tempCourseList, setTempCourseList] = useState<VTCourse[]>([]);
   const { done, error } = useFetchClass(
+    term,
     finalSubject,
     finalCourseNumber,
     setTempCourseList
@@ -42,16 +44,14 @@ export default function AddClass({
     const newClass = new VTClass(
       finalSubject,
       finalCourseNumber,
-      currentTerm.year,
-      currentTerm.semester
+      term.year,
+      term.semester
     );
     for (const course of selectedCourses) {
       newClass.addCourse(course);
     }
 
-    setClassList((prevClasses) => {
-      return [...prevClasses, newClass];
-    });
+    onAdd(newClass);
     setShowAddClassModal(false);
   }
 
@@ -114,7 +114,7 @@ export default function AddClass({
           </p>
 
           {tempCourseList.map((vtCourse, index) => (
-            <div>
+            <div key={vtCourse.id}>
               <Checkbox
                 vtCourse={vtCourse}
                 checkHandler={() => updateCheckStatus(index)}

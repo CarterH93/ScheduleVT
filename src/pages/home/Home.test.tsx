@@ -1,10 +1,17 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { webcrypto } from "crypto";
 import { HokieScheduler } from "../../Backend/HokieScheduler";
-import { VTCourseStructure } from "../../Backend/Types";
+import { Semester, VTCourseStructure, VTSubject } from "../../Backend/Types";
+import * as timetable from "../../Backend/VTTimetableAPI";
 import Home from "./Home";
 
 jest.mock("../../Backend/VTTimetableAPI", () => ({
+  __esModule: true,
+  getClass: async (_year: number, _semester: string, subject: string, courseNumber: number) => ({
+    courses: [
+      { id: 45678, subject, courseNumber, name: "Lecture", selected: true, schedule: {} },
+    ],
+  }),
   getCRN: async (_year: number, _semester: string, id: number) => ({
     id,
     name: `Course ${id}`,
@@ -32,6 +39,70 @@ async function addCRN(crn: string) {
   fireEvent.click(screen.getByRole("button", { name: "Add New CRN" }));
   await waitFor(() => expect(screen.queryByLabelText("CRN:")).toBeNull());
 }
+
+test("looks up CRNs and classes for the selected term and keeps drafts separate", async () => {
+  const getCRN = jest.spyOn(timetable, "getCRN");
+  const getClass = jest.spyOn(timetable, "getClass");
+  render(<Home />);
+  const term = screen.getByRole("combobox", { name: "Term" }) as HTMLSelectElement;
+  const generate = screen.getByRole("button", { name: "Generate Schedule" });
+  expect(term.value).toBe("Spring 2027");
+  expect(Array.from(term.options, (option) => option.value).slice(-4)).toEqual([
+    "Winter 2030",
+    "Spring 2030",
+    "Summer 2030",
+    "Fall 2030",
+  ]);
+
+  await addCRN("12345");
+  fireEvent.click(generate);
+  expect(screen.getByText("Course 12345")).toBeTruthy();
+
+  fireEvent.change(term, { target: { value: "Fall 2030" } });
+  expect(screen.queryByText("Course 12345")).toBeNull();
+  fireEvent.click(generate);
+  expect(screen.getByText(/Add a class, CRN, or break/)).toBeTruthy();
+  await addCRN("67890");
+  expect(getCRN).toHaveBeenLastCalledWith(2030, Semester.Fall, 67890);
+
+  fireEvent.click(screen.getByRole("button", { name: "Add Class" }));
+  fireEvent.change(screen.getByLabelText("Course Number"), { target: { value: "1114" } });
+  fireEvent.click(screen.getByRole("button", { name: "Find Class" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add Selections" }));
+  expect(getClass).toHaveBeenCalledWith(2030, Semester.Fall, VTSubject.AAD, 1114);
+  expect(screen.getByText("CRN: 45678")).toBeTruthy();
+  fireEvent.click(generate);
+  expect(screen.getByText("Course 67890, Lecture")).toBeTruthy();
+
+  fireEvent.change(term, { target: { value: "Spring 2027" } });
+  expect(screen.queryByText("CRN: 45678")).toBeNull();
+  fireEvent.click(generate);
+  expect(screen.getByText("Course 12345")).toBeTruthy();
+});
+
+test("ignores a late CRN result when the dialog closes and the term changes", async () => {
+  const course = await timetable.getCRN(2027, Semester.Spring, 12345);
+  let resolveLookup: (value: typeof course) => void;
+  const pending = new Promise<typeof course>((resolve) => {
+    resolveLookup = resolve;
+  });
+  jest.spyOn(timetable, "getCRN").mockReturnValueOnce(pending);
+  render(<Home />);
+  const term = screen.getByRole("combobox", { name: "Term" }) as HTMLSelectElement;
+  const originalTerm = term.value;
+  fireEvent.click(screen.getByRole("button", { name: "Add CRN" }));
+  fireEvent.change(screen.getByLabelText("CRN:"), { target: { value: "12345" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add New CRN" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.change(term, { target: { value: "Winter 2030" } });
+  await act(async () => resolveLookup(course));
+  const generate = screen.getByRole("button", { name: "Generate Schedule" });
+  fireEvent.click(generate);
+  expect(screen.getByText(/Add a class, CRN, or break/)).toBeTruthy();
+  fireEvent.change(term, { target: { value: originalTerm } });
+  fireEvent.click(generate);
+  expect(screen.getByText(/Add a class, CRN, or break/)).toBeTruthy();
+});
 
 test("generates once per click and waits for another click after edits", async () => {
   const create = jest.spyOn(HokieScheduler.prototype, "createSchedules");

@@ -1,21 +1,21 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { HourMinute, VTCourseStructure } from "../Backend/Types";
-import { VTBreak, VTClass } from "../Backend/VTClasses";
+import { useEffect, useState } from "react";
+import { Term, VTCourseStructure } from "../Backend/Types";
 import styles from "./AddNewCRN.module.css";
 
-import { currentTerm } from "../Backend/HokieScheduler";
 import { useFetchCRN } from "../hooks/useFetchCRN";
 
 export default function AddNewCRN({
   setShowAddCRNModal,
-  setCurrentSchedule,
+  term,
+  onAdd,
 }: {
   setShowAddCRNModal: React.Dispatch<React.SetStateAction<boolean>>;
-  setCurrentSchedule: Dispatch<SetStateAction<VTCourseStructure[]>>;
+  term: Term;
+  onAdd: (course: VTCourseStructure) => void;
 }) {
   const [crn, setCRN] = useState<string>("");
   const [finalCRN, setFinalCRN] = useState<number>(0);
-  const { done, error } = useFetchCRN(setCurrentSchedule, finalCRN);
+  const { done, error } = useFetchCRN(term, finalCRN, onAdd);
 
   function handleAddCRNClick(e: React.FormEvent<HTMLFormElement>) {
     setFinalCRN(parseInt(crn));

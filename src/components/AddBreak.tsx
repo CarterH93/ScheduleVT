@@ -1,16 +1,15 @@
-import { set } from "immutable";
 import { VTCourseStructure, HourMinute } from "../Backend/Types";
 import { VTBreak } from "../Backend/VTClasses";
 import styles from "./AddBreak.module.css";
 
-import React, { Dispatch, SetStateAction, useState } from "react";
+import React, { useState } from "react";
 
 export default function AddBreak({
   setShowAddCRNModal,
-  setCurrentSchedule,
+  onAdd,
 }: {
   setShowAddCRNModal: React.Dispatch<React.SetStateAction<boolean>>;
-  setCurrentSchedule: Dispatch<SetStateAction<VTCourseStructure[]>>;
+  onAdd: (course: VTCourseStructure) => void;
 }) {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -85,10 +84,7 @@ export default function AddBreak({
       Arranged: new Set([]),
     });
 
-    setCurrentSchedule((prevSchedule) => {
-      const updatedSchedule = [...prevSchedule, newBreak];
-      return updatedSchedule;
-    });
+    onAdd(newBreak);
 
     setShowAddCRNModal(false);
   }
